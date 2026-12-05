@@ -492,8 +492,22 @@ CLANG_FLAGS	+= --target=$(notdir $(CLANG_TRIPLE:%-=%))
 ifeq ($(shell $(srctree)/scripts/clang-android.sh $(CC) $(CLANG_FLAGS)), y)
 $(error "Clang with Android --target detected. Did you specify CLANG_TRIPLE?")
 endif
-GCC_TOOLCHAIN_DIR := $(dir $(shell which $(CROSS_COMPILE)elfedit))
+# [v21] CROSS_COMPILE may be an absolute path (.../bin/aarch64-linux-android-),
+# which `which` cannot resolve, leaving GCC_TOOLCHAIN_DIR empty and making
+# clang fall back to the host's x86_64 ld.elfedit. Handle both forms.
+ifeq ($(filter /%,$(CROSS_COMPILE)),)
+GCC_TOOLCHAIN_DIR := $(dir $(shell command -v $(CROSS_COMPILE)elfedit))
+else
+GCC_TOOLCHAIN_DIR := $(dir $(CROSS_COMPILE)elfedit)
+endif
 CLANG_FLAGS	+= --prefix=$(GCC_TOOLCHAIN_DIR)
+# [v21] Pin the linker to LLVM's lld. clang otherwise looks for
+# $(CLANG_TRIPLE)ld, which need not exist in the GCC prebuilt (the
+# Android toolchain ships aarch64-linux-android-ld, while an
+# aarch64-linux-gnu- triple asks for aarch64-linux-gnu-ld). Falling back
+# to the host linker then fails with
+#   ld.bfd: unrecognised emulation mode: aarch64linux
+CLANG_FLAGS	+= -fuse-ld=lld
 GCC_TOOLCHAIN	:= $(realpath $(GCC_TOOLCHAIN_DIR)/..)
 endif
 ifneq ($(GCC_TOOLCHAIN),)
