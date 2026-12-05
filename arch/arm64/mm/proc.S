@@ -221,7 +221,7 @@ ENDPROC(cpu_do_switch_mm)
 
 	.pushsection ".idmap.text", "awx"
 
-.macro	__idmap_cpu_set_reserved_ttbr1, tmp1, tmp2
+.macro	__idmap_cpu_set_reserved_ttbr1 tmp1, tmp2
 	adrp	\tmp1, empty_zero_page
 	phys_to_ttbr \tmp2, \tmp1
 	msr	ttbr1_el1, \tmp2
@@ -255,7 +255,7 @@ ENDPROC(idmap_cpu_replace_ttbr1)
 #ifdef CONFIG_UNMAP_KERNEL_AT_EL0
 	.pushsection ".idmap.text", "awx"
 
-	.macro	__idmap_kpti_get_pgtable_ent, type
+	.macro	__idmap_kpti_get_pgtable_ent type
 	dc	cvac, cur_\()\type\()p		// Ensure any existing dirty
 	dmb	sy				// lines are written back before
 	ldr	\type, [cur_\()\type\()p]	// loading the entry
@@ -263,7 +263,7 @@ ENDPROC(idmap_cpu_replace_ttbr1)
 	tbnz	\type, #11, skip_\()\type	// non-global entries
 	.endm
 
-	.macro __idmap_kpti_put_pgtable_ent_ng, type
+	.macro __idmap_kpti_put_pgtable_ent_ng type
 	orr	\type, \type, #PTE_NG		// Same bit for blocks and pages
 	str	\type, [cur_\()\type\()p]	// Update the entry and ensure
 	dmb	sy				// that it is visible to all

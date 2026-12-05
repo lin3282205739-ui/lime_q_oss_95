@@ -20,7 +20,7 @@
 	rounds		.req	x3
 	tt		.req	x2
 
-	.macro		__pair1, sz, op, reg0, reg1, in0, in1e, in1d, shift
+	.macro		__pair1 sz, op, reg0, reg1, in0, in1e, in1d, shift
 	.ifc		\op\shift, b0
 	ubfiz		\reg0, \in0, #2, #8
 	ubfiz		\reg1, \in1e, #2, #8
@@ -49,14 +49,14 @@
 	.endif
 	.endm
 
-	.macro		__pair0, sz, op, reg0, reg1, in0, in1e, in1d, shift
+	.macro		__pair0 sz, op, reg0, reg1, in0, in1e, in1d, shift
 	ubfx		\reg0, \in0, #\shift, #8
 	ubfx		\reg1, \in1d, #\shift, #8
 	ldr\op		\reg0, [tt, \reg0, uxtw #\sz]
 	ldr\op		\reg1, [tt, \reg1, uxtw #\sz]
 	.endm
 
-	.macro		__hround, out0, out1, in0, in1, in2, in3, t0, t1, enc, sz, op
+	.macro		__hround out0, out1, in0, in1, in2, in3, t0, t1, enc, sz, op
 	ldp		\out0, \out1, [rk], #8
 
 	__pair\enc	\sz, \op, w12, w13, \in0, \in1, \in3, 0
@@ -74,17 +74,17 @@
 	eor		\out1, \out1, \t1, ror #8
 	.endm
 
-	.macro		fround, out0, out1, out2, out3, in0, in1, in2, in3, sz=2, op
+	.macro		fround out0, out1, out2, out3, in0, in1, in2, in3, sz=2, op
 	__hround	\out0, \out1, \in0, \in1, \in2, \in3, \out2, \out3, 1, \sz, \op
 	__hround	\out2, \out3, \in2, \in3, \in0, \in1, \in1, \in2, 1, \sz, \op
 	.endm
 
-	.macro		iround, out0, out1, out2, out3, in0, in1, in2, in3, sz=2, op
+	.macro		iround out0, out1, out2, out3, in0, in1, in2, in3, sz=2, op
 	__hround	\out0, \out1, \in0, \in3, \in2, \in1, \out2, \out3, 0, \sz, \op
 	__hround	\out2, \out3, \in2, \in1, \in0, \in3, \in1, \in0, 0, \sz, \op
 	.endm
 
-	.macro		do_crypt, round, ttab, ltab, bsz
+	.macro		do_crypt round, ttab, ltab, bsz
 	ldp		w4, w5, [in]
 	ldp		w6, w7, [in, #8]
 	ldp		w8, w9, [rk], #16

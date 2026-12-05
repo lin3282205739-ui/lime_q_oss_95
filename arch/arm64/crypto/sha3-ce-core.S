@@ -20,19 +20,19 @@
 	/*
 	 * ARMv8.2 Crypto Extensions instructions
 	 */
-	.macro	eor3, rd, rn, rm, ra
+	.macro	eor3 rd, rn, rm, ra
 	.inst	0xce000000 | .L\rd | (.L\rn << 5) | (.L\ra << 10) | (.L\rm << 16)
 	.endm
 
-	.macro	rax1, rd, rn, rm
+	.macro	rax1 rd, rn, rm
 	.inst	0xce608c00 | .L\rd | (.L\rn << 5) | (.L\rm << 16)
 	.endm
 
-	.macro	bcax, rd, rn, rm, ra
+	.macro	bcax rd, rn, rm, ra
 	.inst	0xce200000 | .L\rd | (.L\rn << 5) | (.L\ra << 10) | (.L\rm << 16)
 	.endm
 
-	.macro	xar, rd, rn, rm, imm6
+	.macro	xar rd, rn, rm, imm6
 	.inst	0xce800000 | .L\rd | (.L\rn << 5) | ((\imm6) << 10) | (.L\rm << 16)
 	.endm
 

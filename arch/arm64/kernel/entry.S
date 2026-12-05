@@ -68,7 +68,7 @@
 #define BAD_FIQ		2
 #define BAD_ERROR	3
 
-	.macro kernel_ventry, el, label, regsize = 64
+	.macro kernel_ventry el, label, regsize = 64
 	.align 7
 #ifdef CONFIG_UNMAP_KERNEL_AT_EL0
 alternative_if ARM64_UNMAP_KERNEL_AT_EL0
@@ -129,14 +129,14 @@ alternative_else_nop_endif
 	b	el\()\el\()_\label
 	.endm
 
-	.macro tramp_alias, dst, sym
+	.macro tramp_alias dst, sym
 	mov_q	\dst, TRAMP_VALIAS
 	add	\dst, \dst, #(\sym - .entry.tramp.text)
 	.endm
 
 	// This macro corrupts x0-x3. It is the caller's duty
 	// to save/restore them if required.
-	.macro	apply_ssbd, state, tmp1, tmp2
+	.macro	apply_ssbd state, tmp1, tmp2
 #ifdef CONFIG_ARM64_SSBD
 alternative_cb	arm64_enable_wa2_handling
 	b	.L__asm_ssbd_skip\@
@@ -154,7 +154,7 @@ alternative_cb_end
 #endif
 	.endm
 
-	.macro	kernel_entry, el, regsize = 64
+	.macro	kernel_entry el, regsize = 64
 	.if	\regsize == 32
 	mov	w0, w0				// zero upper 32 bits of x0
 	.endif
@@ -258,7 +258,7 @@ alternative_else_nop_endif
 	*/
 	.endm
 
-	.macro	kernel_exit, el
+	.macro	kernel_exit el
 	.if	\el != 0
 	disable_daif
 
@@ -487,7 +487,7 @@ __bad_stack:
 /*
  * Invalid mode handlers
  */
-	.macro	inv_entry, el, reason, regsize = 64
+	.macro	inv_entry el, reason, regsize = 64
 	kernel_entry \el, \regsize
 	mov	x0, sp
 	mov	x1, #\reason
@@ -937,7 +937,7 @@ ENDPROC(el0_svc)
  */
 	.pushsection ".entry.tramp.text", "ax"
 
-	.macro tramp_map_kernel, tmp
+	.macro tramp_map_kernel tmp
 	mrs	\tmp, ttbr1_el1
 	add	\tmp, \tmp, #(PAGE_SIZE + RESERVED_TTBR0_SIZE)
 	bic	\tmp, \tmp, #USER_ASID_FLAG
@@ -956,7 +956,7 @@ alternative_else_nop_endif
 #endif /* CONFIG_QCOM_FALKOR_ERRATUM_1003 */
 	.endm
 
-	.macro tramp_unmap_kernel, tmp
+	.macro tramp_unmap_kernel tmp
 	mrs	\tmp, ttbr1_el1
 	sub	\tmp, \tmp, #(PAGE_SIZE + RESERVED_TTBR0_SIZE)
 	orr	\tmp, \tmp, #USER_ASID_FLAG
@@ -968,7 +968,7 @@ alternative_else_nop_endif
 	 */
 	.endm
 
-	.macro tramp_ventry, regsize = 64
+	.macro tramp_ventry regsize = 64
 	.align	7
 1:
 	.if	\regsize == 64
@@ -997,7 +997,7 @@ alternative_insn isb, nop, ARM64_WORKAROUND_QCOM_FALKOR_E1003
 	ret
 	.endm
 
-	.macro tramp_exit, regsize = 64
+	.macro tramp_exit regsize = 64
 	adr	x30, tramp_vectors
 	msr	vbar_el1, x30
 	tramp_unmap_kernel	x30

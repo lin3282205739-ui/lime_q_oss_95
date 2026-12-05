@@ -247,7 +247,7 @@ fold_64:
 ENDPROC(crc32_pmull_le)
 ENDPROC(crc32c_pmull_le)
 
-	.macro		__crc32, c
+	.macro		__crc32 c
 0:	subs		x2, x2, #16
 	b.mi		8f
 	ldp		x3, x4, [x1], #16

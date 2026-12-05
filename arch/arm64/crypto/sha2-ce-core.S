@@ -29,7 +29,7 @@
 	dg2q		.req	q26
 	dg2v		.req	v26
 
-	.macro		add_only, ev, rc, s0
+	.macro		add_only ev, rc, s0
 	mov		dg2v.16b, dg0v.16b
 	.ifeq		\ev
 	add		t1.4s, v\s0\().4s, \rc\().4s
@@ -44,7 +44,7 @@
 	.endif
 	.endm
 
-	.macro		add_update, ev, rc, s0, s1, s2, s3
+	.macro		add_update ev, rc, s0, s1, s2, s3
 	sha256su0	v\s0\().4s, v\s1\().4s
 	add_only	\ev, \rc, \s1
 	sha256su1	v\s0\().4s, v\s2\().4s, v\s3\().4s

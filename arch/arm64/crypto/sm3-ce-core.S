@@ -15,35 +15,35 @@
 	.set		.Lv\b\().4s, \b
 	.endr
 
-	.macro		sm3partw1, rd, rn, rm
+	.macro		sm3partw1 rd, rn, rm
 	.inst		0xce60c000 | .L\rd | (.L\rn << 5) | (.L\rm << 16)
 	.endm
 
-	.macro		sm3partw2, rd, rn, rm
+	.macro		sm3partw2 rd, rn, rm
 	.inst		0xce60c400 | .L\rd | (.L\rn << 5) | (.L\rm << 16)
 	.endm
 
-	.macro		sm3ss1, rd, rn, rm, ra
+	.macro		sm3ss1 rd, rn, rm, ra
 	.inst		0xce400000 | .L\rd | (.L\rn << 5) | (.L\ra << 10) | (.L\rm << 16)
 	.endm
 
-	.macro		sm3tt1a, rd, rn, rm, imm2
+	.macro		sm3tt1a rd, rn, rm, imm2
 	.inst		0xce408000 | .L\rd | (.L\rn << 5) | ((\imm2) << 12) | (.L\rm << 16)
 	.endm
 
-	.macro		sm3tt1b, rd, rn, rm, imm2
+	.macro		sm3tt1b rd, rn, rm, imm2
 	.inst		0xce408400 | .L\rd | (.L\rn << 5) | ((\imm2) << 12) | (.L\rm << 16)
 	.endm
 
-	.macro		sm3tt2a, rd, rn, rm, imm2
+	.macro		sm3tt2a rd, rn, rm, imm2
 	.inst		0xce408800 | .L\rd | (.L\rn << 5) | ((\imm2) << 12) | (.L\rm << 16)
 	.endm
 
-	.macro		sm3tt2b, rd, rn, rm, imm2
+	.macro		sm3tt2b rd, rn, rm, imm2
 	.inst		0xce408c00 | .L\rd | (.L\rn << 5) | ((\imm2) << 12) | (.L\rm << 16)
 	.endm
 
-	.macro		round, ab, s0, t0, t1, i
+	.macro		round ab, s0, t0, t1, i
 	sm3ss1		v5.4s, v8.4s, \t0\().4s, v9.4s
 	shl		\t1\().4s, \t0\().4s, #1
 	sri		\t1\().4s, \t0\().4s, #31
@@ -51,7 +51,7 @@
 	sm3tt2\ab	v9.4s, v5.4s, \s0\().4s, \i
 	.endm
 
-	.macro		qround, ab, s0, s1, s2, s3, s4
+	.macro		qround ab, s0, s1, s2, s3, s4
 	.ifnb		\s4
 	ext		\s4\().16b, \s1\().16b, \s2\().16b, #12
 	ext		v6.16b, \s0\().16b, \s1\().16b, #12

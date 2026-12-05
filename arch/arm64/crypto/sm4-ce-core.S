@@ -7,7 +7,7 @@
 	.set		.Lv\b\().4s, \b
 	.endr
 
-	.macro		sm4e, rd, rn
+	.macro		sm4e rd, rn
 	.inst		0xcec08400 | .L\rd | (.L\rn << 5)
 	.endm
 

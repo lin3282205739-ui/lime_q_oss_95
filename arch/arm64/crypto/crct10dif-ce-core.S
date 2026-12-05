@@ -152,7 +152,7 @@ CPU_LE(	ext		v7.16b, v7.16b, v7.16b, #8	)
 	// registers in parallel
 _fold_64_B_loop:
 
-	.macro		fold64, reg1, reg2
+	.macro		fold64 reg1, reg2
 	ldp		q11, q12, [arg2], #0x20
 
 	pmull2		v8.1q, \reg1\().2d, v10.2d
@@ -209,7 +209,7 @@ _fold_64_B_end:
 
 	ldr_l		q10, rk9, x8
 
-	.macro		fold16, reg, rk
+	.macro		fold16 reg, rk
 	pmull		v8.1q, \reg\().1d, v10.1d
 	pmull2		\reg\().1q, \reg\().2d, v10.2d
 	.ifnb		\rk

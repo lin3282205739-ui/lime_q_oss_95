@@ -17,19 +17,19 @@
 	.set		.Lv\b\().2d, \b
 	.endr
 
-	.macro		sha512h, rd, rn, rm
+	.macro		sha512h rd, rn, rm
 	.inst		0xce608000 | .L\rd | (.L\rn << 5) | (.L\rm << 16)
 	.endm
 
-	.macro		sha512h2, rd, rn, rm
+	.macro		sha512h2 rd, rn, rm
 	.inst		0xce608400 | .L\rd | (.L\rn << 5) | (.L\rm << 16)
 	.endm
 
-	.macro		sha512su0, rd, rn
+	.macro		sha512su0 rd, rn
 	.inst		0xcec08000 | .L\rd | (.L\rn << 5)
 	.endm
 
-	.macro		sha512su1, rd, rn, rm
+	.macro		sha512su1 rd, rn, rm
 	.inst		0xce608800 | .L\rd | (.L\rn << 5) | (.L\rm << 16)
 	.endm
 
@@ -80,7 +80,7 @@
 	.quad		0x4cc5d4becb3e42b6, 0x597f299cfc657e2a
 	.quad		0x5fcb6fab3ad6faec, 0x6c44198c4a475817
 
-	.macro		dround, i0, i1, i2, i3, i4, rc0, rc1, in0, in1, in2, in3, in4
+	.macro		dround i0, i1, i2, i3, i4, rc0, rc1, in0, in1, in2, in3, in4
 	.ifnb		\rc1
 	ld1		{v\rc1\().2d}, [x4], #16
 	.endif

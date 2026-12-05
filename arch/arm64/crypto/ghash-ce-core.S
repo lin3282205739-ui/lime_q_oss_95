@@ -62,15 +62,15 @@
 	.text
 	.arch		armv8-a+crypto
 
-	.macro		__pmull_p64, rd, rn, rm
+	.macro		__pmull_p64 rd, rn, rm
 	pmull		\rd\().1q, \rn\().1d, \rm\().1d
 	.endm
 
-	.macro		__pmull2_p64, rd, rn, rm
+	.macro		__pmull2_p64 rd, rn, rm
 	pmull2		\rd\().1q, \rn\().2d, \rm\().2d
 	.endm
 
-	.macro		__pmull_p8, rq, ad, bd
+	.macro		__pmull_p8 rq, ad, bd
 	ext		t3.8b, \ad\().8b, \ad\().8b, #1		// A1
 	ext		t5.8b, \ad\().8b, \ad\().8b, #2		// A2
 	ext		t7.8b, \ad\().8b, \ad\().8b, #3		// A3
@@ -78,7 +78,7 @@
 	__pmull_p8_\bd	\rq, \ad
 	.endm
 
-	.macro		__pmull2_p8, rq, ad, bd
+	.macro		__pmull2_p8 rq, ad, bd
 	tbl		t3.16b, {\ad\().16b}, perm1.16b		// A1
 	tbl		t5.16b, {\ad\().16b}, perm2.16b		// A2
 	tbl		t7.16b, {\ad\().16b}, perm3.16b		// A3
@@ -86,19 +86,19 @@
 	__pmull2_p8_\bd	\rq, \ad
 	.endm
 
-	.macro		__pmull_p8_SHASH, rq, ad
+	.macro		__pmull_p8_SHASH rq, ad
 	__pmull_p8_tail	\rq, \ad\().8b, SHASH.8b, 8b,, sh1, sh2, sh3, sh4
 	.endm
 
-	.macro		__pmull_p8_SHASH2, rq, ad
+	.macro		__pmull_p8_SHASH2 rq, ad
 	__pmull_p8_tail	\rq, \ad\().8b, SHASH2.8b, 8b,, ss1, ss2, ss3, ss4
 	.endm
 
-	.macro		__pmull2_p8_SHASH, rq, ad
+	.macro		__pmull2_p8_SHASH rq, ad
 	__pmull_p8_tail	\rq, \ad\().16b, SHASH.16b, 16b, 2, sh1, sh2, sh3, sh4
 	.endm
 
-	.macro		__pmull_p8_tail, rq, ad, bd, nb, t, b1, b2, b3, b4
+	.macro		__pmull_p8_tail rq, ad, bd, nb, t, b1, b2, b3, b4
 	pmull\t		t3.8h, t3.\nb, \bd			// F = A1*B
 	pmull\t		t4.8h, \ad, \b1\().\nb			// E = A*B1
 	pmull\t		t5.8h, t5.\nb, \bd			// H = A2*B
@@ -239,7 +239,7 @@
 	ushr		XL.2d, XL.2d, #1
 	.endm
 
-	.macro		__pmull_ghash, pn
+	.macro		__pmull_ghash pn
 	ld1		{SHASH.2d}, [x3]
 	ld1		{XL.2d}, [x1]
 
@@ -366,7 +366,7 @@ ENDPROC(pmull_ghash_update_p8)
 	INP0		.req	v14
 	INP1		.req	v15
 
-	.macro		load_round_keys, rounds, rk
+	.macro		load_round_keys rounds, rk
 	cmp		\rounds, #12
 	blo		2222f		/* 128 bits */
 	beq		1111f		/* 192 bits */
@@ -377,12 +377,12 @@ ENDPROC(pmull_ghash_update_p8)
 	ld1		{v29.4s-v31.4s}, [\rk]
 	.endm
 
-	.macro		enc_round, state, key
+	.macro		enc_round state, key
 	aese		\state\().16b, \key\().16b
 	aesmc		\state\().16b, \state\().16b
 	.endm
 
-	.macro		enc_block, state, rounds
+	.macro		enc_block state, rounds
 	cmp		\rounds, #12
 	b.lo		2222f		/* 128 bits */
 	b.eq		1111f		/* 192 bits */
@@ -397,7 +397,7 @@ ENDPROC(pmull_ghash_update_p8)
 	eor		\state\().16b, \state\().16b, v31.16b
 	.endm
 
-	.macro		pmull_gcm_do_crypt, enc
+	.macro		pmull_gcm_do_crypt enc
 	ld1		{SHASH.2d}, [x4], #16
 	ld1		{HH.2d}, [x4]
 	ld1		{XL.2d}, [x1]

@@ -15,7 +15,7 @@
 #define AES_ENDPROC(func)	ENDPROC(neon_ ## func)
 
 	/* multiply by polynomial 'x' in GF(2^8) */
-	.macro		mul_by_x, out, in, temp, const
+	.macro		mul_by_x out, in, temp, const
 	sshr		\temp, \in, #7
 	shl		\out, \in, #1
 	and		\temp, \temp, \const
@@ -23,7 +23,7 @@
 	.endm
 
 	/* multiply by polynomial 'x^2' in GF(2^8) */
-	.macro		mul_by_x2, out, in, temp, const
+	.macro		mul_by_x2 out, in, temp, const
 	ushr		\temp, \in, #6
 	shl		\out, \in, #2
 	pmul		\temp, \temp, \const
@@ -31,7 +31,7 @@
 	.endm
 
 	/* preload the entire Sbox */
-	.macro		prepare, sbox, shiftrows, temp
+	.macro		prepare sbox, shiftrows, temp
 	movi		v12.16b, #0x1b
 	ldr_l		q13, \shiftrows, \temp
 	ldr_l		q14, .Lror32by8, \temp
@@ -43,21 +43,21 @@
 	.endm
 
 	/* do preload for encryption */
-	.macro		enc_prepare, ignore0, ignore1, temp
+	.macro		enc_prepare ignore0, ignore1, temp
 	prepare		.LForward_Sbox, .LForward_ShiftRows, \temp
 	.endm
 
-	.macro		enc_switch_key, ignore0, ignore1, temp
+	.macro		enc_switch_key ignore0, ignore1, temp
 	/* do nothing */
 	.endm
 
 	/* do preload for decryption */
-	.macro		dec_prepare, ignore0, ignore1, temp
+	.macro		dec_prepare ignore0, ignore1, temp
 	prepare		.LReverse_Sbox, .LReverse_ShiftRows, \temp
 	.endm
 
 	/* apply SubBytes transformation using the the preloaded Sbox */
-	.macro		sub_bytes, in
+	.macro		sub_bytes in
 	sub		v9.16b, \in\().16b, v15.16b
 	tbl		\in\().16b, {v16.16b-v19.16b}, \in\().16b
 	sub		v10.16b, v9.16b, v15.16b
@@ -68,7 +68,7 @@
 	.endm
 
 	/* apply MixColumns transformation */
-	.macro		mix_columns, in, enc
+	.macro		mix_columns in, enc
 	.if		\enc == 0
 	/* Inverse MixColumns: pre-multiply by { 5, 0, 4, 0 } */
 	mul_by_x2	v8.16b, \in\().16b, v9.16b, v12.16b
@@ -85,7 +85,7 @@
 	eor		\in\().16b, \in\().16b, v8.16b
 	.endm
 
-	.macro		do_block, enc, in, rounds, rk, rkp, i
+	.macro		do_block enc, in, rounds, rk, rkp, i
 	ld1		{v15.4s}, [\rk]
 	add		\rkp, \rk, #16
 	mov		\i, \rounds
@@ -101,11 +101,11 @@
 2222:	eor		\in\().16b, \in\().16b, v15.16b		/* ^round key */
 	.endm
 
-	.macro		encrypt_block, in, rounds, rk, rkp, i
+	.macro		encrypt_block in, rounds, rk, rkp, i
 	do_block	1, \in, \rounds, \rk, \rkp, \i
 	.endm
 
-	.macro		decrypt_block, in, rounds, rk, rkp, i
+	.macro		decrypt_block in, rounds, rk, rkp, i
 	do_block	0, \in, \rounds, \rk, \rkp, \i
 	.endm
 
@@ -114,7 +114,7 @@
 	 * ones above, but applied to 2 or 4 AES states in parallel.
 	 */
 
-	.macro		sub_bytes_2x, in0, in1
+	.macro		sub_bytes_2x in0, in1
 	sub		v8.16b, \in0\().16b, v15.16b
 	tbl		\in0\().16b, {v16.16b-v19.16b}, \in0\().16b
 	sub		v9.16b, \in1\().16b, v15.16b
@@ -131,7 +131,7 @@
 	tbx		\in1\().16b, {v28.16b-v31.16b}, v9.16b
 	.endm
 
-	.macro		sub_bytes_4x, in0, in1, in2, in3
+	.macro		sub_bytes_4x in0, in1, in2, in3
 	sub		v8.16b, \in0\().16b, v15.16b
 	tbl		\in0\().16b, {v16.16b-v19.16b}, \in0\().16b
 	sub		v9.16b, \in1\().16b, v15.16b
@@ -162,7 +162,7 @@
 	tbx		\in3\().16b, {v28.16b-v31.16b}, v11.16b
 	.endm
 
-	.macro		mul_by_x_2x, out0, out1, in0, in1, tmp0, tmp1, const
+	.macro		mul_by_x_2x out0, out1, in0, in1, tmp0, tmp1, const
 	sshr		\tmp0\().16b, \in0\().16b, #7
 	shl		\out0\().16b, \in0\().16b, #1
 	sshr		\tmp1\().16b, \in1\().16b, #7
@@ -173,7 +173,7 @@
 	eor		\out1\().16b, \out1\().16b, \tmp1\().16b
 	.endm
 
-	.macro		mul_by_x2_2x, out0, out1, in0, in1, tmp0, tmp1, const
+	.macro		mul_by_x2_2x out0, out1, in0, in1, tmp0, tmp1, const
 	ushr		\tmp0\().16b, \in0\().16b, #6
 	shl		\out0\().16b, \in0\().16b, #2
 	ushr		\tmp1\().16b, \in1\().16b, #6
@@ -184,7 +184,7 @@
 	eor		\out1\().16b, \out1\().16b, \tmp1\().16b
 	.endm
 
-	.macro		mix_columns_2x, in0, in1, enc
+	.macro		mix_columns_2x in0, in1, enc
 	.if		\enc == 0
 	/* Inverse MixColumns: pre-multiply by { 5, 0, 4, 0 } */
 	mul_by_x2_2x	v8, v9, \in0, \in1, v10, v11, v12
@@ -209,7 +209,7 @@
 	eor		\in1\().16b, \in1\().16b, v11.16b
 	.endm
 
-	.macro		do_block_2x, enc, in0, in1, rounds, rk, rkp, i
+	.macro		do_block_2x enc, in0, in1, rounds, rk, rkp, i
 	ld1		{v15.4s}, [\rk]
 	add		\rkp, \rk, #16
 	mov		\i, \rounds
@@ -228,7 +228,7 @@
 	eor		\in1\().16b, \in1\().16b, v15.16b	/* ^round key */
 	.endm
 
-	.macro		do_block_4x, enc, in0, in1, in2, in3, rounds, rk, rkp, i
+	.macro		do_block_4x enc, in0, in1, in2, in3, rounds, rk, rkp, i
 	ld1		{v15.4s}, [\rk]
 	add		\rkp, \rk, #16
 	mov		\i, \rounds
@@ -254,19 +254,19 @@
 	eor		\in3\().16b, \in3\().16b, v15.16b	/* ^round key */
 	.endm
 
-	.macro		encrypt_block2x, in0, in1, rounds, rk, rkp, i
+	.macro		encrypt_block2x in0, in1, rounds, rk, rkp, i
 	do_block_2x	1, \in0, \in1, \rounds, \rk, \rkp, \i
 	.endm
 
-	.macro		decrypt_block2x, in0, in1, rounds, rk, rkp, i
+	.macro		decrypt_block2x in0, in1, rounds, rk, rkp, i
 	do_block_2x	0, \in0, \in1, \rounds, \rk, \rkp, \i
 	.endm
 
-	.macro		encrypt_block4x, in0, in1, in2, in3, rounds, rk, rkp, i
+	.macro		encrypt_block4x in0, in1, in2, in3, rounds, rk, rkp, i
 	do_block_4x	1, \in0, \in1, \in2, \in3, \rounds, \rk, \rkp, \i
 	.endm
 
-	.macro		decrypt_block4x, in0, in1, in2, in3, rounds, rk, rkp, i
+	.macro		decrypt_block4x in0, in1, in2, in3, rounds, rk, rkp, i
 	do_block_4x	0, \in0, \in1, \in2, \in3, \rounds, \rk, \rkp, \i
 	.endm
 

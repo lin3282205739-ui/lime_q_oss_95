@@ -18,7 +18,7 @@
 	.arch		armv8-a+crypto
 
 	/* preload all round keys */
-	.macro		load_round_keys, rounds, rk
+	.macro		load_round_keys rounds, rk
 	cmp		\rounds, #12
 	blo		2222f		/* 128 bits */
 	beq		1111f		/* 192 bits */
@@ -30,24 +30,24 @@
 	.endm
 
 	/* prepare for encryption with key in rk[] */
-	.macro		enc_prepare, rounds, rk, temp
+	.macro		enc_prepare rounds, rk, temp
 	mov		\temp, \rk
 	load_round_keys	\rounds, \temp
 	.endm
 
 	/* prepare for encryption (again) but with new key in rk[] */
-	.macro		enc_switch_key, rounds, rk, temp
+	.macro		enc_switch_key rounds, rk, temp
 	mov		\temp, \rk
 	load_round_keys	\rounds, \temp
 	.endm
 
 	/* prepare for decryption with key in rk[] */
-	.macro		dec_prepare, rounds, rk, temp
+	.macro		dec_prepare rounds, rk, temp
 	mov		\temp, \rk
 	load_round_keys	\rounds, \temp
 	.endm
 
-	.macro		do_enc_Nx, de, mc, k, i0, i1, i2, i3
+	.macro		do_enc_Nx de, mc, k, i0, i1, i2, i3
 	aes\de		\i0\().16b, \k\().16b
 	aes\mc		\i0\().16b, \i0\().16b
 	.ifnb		\i1
@@ -63,7 +63,7 @@
 	.endm
 
 	/* up to 4 interleaved encryption rounds with the same round key */
-	.macro		round_Nx, enc, k, i0, i1, i2, i3
+	.macro		round_Nx enc, k, i0, i1, i2, i3
 	.ifc		\enc, e
 	do_enc_Nx	e, mc, \k, \i0, \i1, \i2, \i3
 	.else
@@ -72,7 +72,7 @@
 	.endm
 
 	/* up to 4 interleaved final rounds */
-	.macro		fin_round_Nx, de, k, k2, i0, i1, i2, i3
+	.macro		fin_round_Nx de, k, k2, i0, i1, i2, i3
 	aes\de		\i0\().16b, \k\().16b
 	.ifnb		\i1
 	aes\de		\i1\().16b, \k\().16b
@@ -92,7 +92,7 @@
 	.endm
 
 	/* up to 4 interleaved blocks */
-	.macro		do_block_Nx, enc, rounds, i0, i1, i2, i3
+	.macro		do_block_Nx enc, rounds, i0, i1, i2, i3
 	cmp		\rounds, #12
 	blo		2222f		/* 128 bits */
 	beq		1111f		/* 192 bits */
@@ -106,27 +106,27 @@
 	fin_round_Nx	\enc, v30, v31, \i0, \i1, \i2, \i3
 	.endm
 
-	.macro		encrypt_block, in, rounds, t0, t1, t2
+	.macro		encrypt_block in, rounds, t0, t1, t2
 	do_block_Nx	e, \rounds, \in
 	.endm
 
-	.macro		encrypt_block2x, i0, i1, rounds, t0, t1, t2
+	.macro		encrypt_block2x i0, i1, rounds, t0, t1, t2
 	do_block_Nx	e, \rounds, \i0, \i1
 	.endm
 
-	.macro		encrypt_block4x, i0, i1, i2, i3, rounds, t0, t1, t2
+	.macro		encrypt_block4x i0, i1, i2, i3, rounds, t0, t1, t2
 	do_block_Nx	e, \rounds, \i0, \i1, \i2, \i3
 	.endm
 
-	.macro		decrypt_block, in, rounds, t0, t1, t2
+	.macro		decrypt_block in, rounds, t0, t1, t2
 	do_block_Nx	d, \rounds, \in
 	.endm
 
-	.macro		decrypt_block2x, i0, i1, rounds, t0, t1, t2
+	.macro		decrypt_block2x i0, i1, rounds, t0, t1, t2
 	do_block_Nx	d, \rounds, \i0, \i1
 	.endm
 
-	.macro		decrypt_block4x, i0, i1, i2, i3, rounds, t0, t1, t2
+	.macro		decrypt_block4x i0, i1, i2, i3, rounds, t0, t1, t2
 	do_block_Nx	d, \rounds, \i0, \i1, \i2, \i3
 	.endm
 

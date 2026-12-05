@@ -25,7 +25,7 @@
 	rounds		.req	x11
 	bskey		.req	x12
 
-	.macro		in_bs_ch, b0, b1, b2, b3, b4, b5, b6, b7
+	.macro		in_bs_ch b0, b1, b2, b3, b4, b5, b6, b7
 	eor		\b2, \b2, \b1
 	eor		\b5, \b5, \b6
 	eor		\b3, \b3, \b0
@@ -41,7 +41,7 @@
 	eor		\b1, \b1, \b5
 	.endm
 
-	.macro		out_bs_ch, b0, b1, b2, b3, b4, b5, b6, b7
+	.macro		out_bs_ch b0, b1, b2, b3, b4, b5, b6, b7
 	eor		\b0, \b0, \b6
 	eor		\b1, \b1, \b4
 	eor		\b4, \b4, \b6
@@ -55,7 +55,7 @@
 	eor		\b4, \b4, \b7
 	.endm
 
-	.macro		inv_in_bs_ch, b6, b1, b2, b4, b7, b0, b3, b5
+	.macro		inv_in_bs_ch b6, b1, b2, b4, b7, b0, b3, b5
 	eor		\b1, \b1, \b7
 	eor		\b4, \b4, \b7
 	eor		\b7, \b7, \b5
@@ -70,7 +70,7 @@
 	eor		\b1, \b1, \b4
 	.endm
 
-	.macro		inv_out_bs_ch, b6, b5, b0, b3, b7, b1, b4, b2
+	.macro		inv_out_bs_ch b6, b5, b0, b3, b7, b1, b4, b2
 	eor		\b1, \b1, \b5
 	eor		\b2, \b2, \b7
 	eor		\b3, \b3, \b1
@@ -86,7 +86,7 @@
 	eor		\b5, \b5, \b6
 	.endm
 
-	.macro		mul_gf4, x0, x1, y0, y1, t0, t1
+	.macro		mul_gf4 x0, x1, y0, y1, t0, t1
 	eor 		\t0, \y0, \y1
 	and		\t0, \t0, \x0
 	eor		\x0, \x0, \x1
@@ -96,7 +96,7 @@
 	eor		\x0, \x0, \t1
 	.endm
 
-	.macro		mul_gf4_n_gf4, x0, x1, y0, y1, t0, x2, x3, y2, y3, t1
+	.macro		mul_gf4_n_gf4 x0, x1, y0, y1, t0, x2, x3, y2, y3, t1
 	eor		\t0, \y0, \y1
 	eor 		\t1, \y2, \y3
 	and		\t0, \t0, \x0
@@ -113,7 +113,7 @@
 	eor		\x3, \x3, \t1
 	.endm
 
-	.macro		mul_gf16_2, x0, x1, x2, x3, x4, x5, x6, x7, \
+	.macro		mul_gf16_2 x0, x1, x2, x3, x4, x5, x6, x7, \
 				    y0, y1, y2, y3, t0, t1, t2, t3
 	eor		\t0, \x0, \x2
 	eor		\t1, \x1, \x3
@@ -137,7 +137,7 @@
 	eor		\x7, \x7, \t1
 	.endm
 
-	.macro		inv_gf256, x0, x1, x2, x3, x4, x5, x6, x7, \
+	.macro		inv_gf256 x0, x1, x2, x3, x4, x5, x6, x7, \
 				   t0, t1, t2, t3, s0, s1, s2, s3
 	eor		\t3, \x4, \x6
 	eor		\t0, \x5, \x7
@@ -189,7 +189,7 @@
 			\s3, \s2, \s1, \t1, \s0, \t0, \t2, \t3
 	.endm
 
-	.macro		sbox, b0, b1, b2, b3, b4, b5, b6, b7, \
+	.macro		sbox b0, b1, b2, b3, b4, b5, b6, b7, \
 			      t0, t1, t2, t3, s0, s1, s2, s3
 	in_bs_ch	\b0\().16b, \b1\().16b, \b2\().16b, \b3\().16b, \
 			\b4\().16b, \b5\().16b, \b6\().16b, \b7\().16b
@@ -201,7 +201,7 @@
 			\b6\().16b, \b5\().16b, \b0\().16b, \b3\().16b
 	.endm
 
-	.macro		inv_sbox, b0, b1, b2, b3, b4, b5, b6, b7, \
+	.macro		inv_sbox b0, b1, b2, b3, b4, b5, b6, b7, \
 				  t0, t1, t2, t3, s0, s1, s2, s3
 	inv_in_bs_ch	\b0\().16b, \b1\().16b, \b2\().16b, \b3\().16b, \
 			\b4\().16b, \b5\().16b, \b6\().16b, \b7\().16b
@@ -227,7 +227,7 @@
 	ldp		q22, q23, [bskey, #96]
 	.endm
 
-	.macro		add_round_key, x0, x1, x2, x3, x4, x5, x6, x7
+	.macro		add_round_key x0, x1, x2, x3, x4, x5, x6, x7
 	eor		\x0\().16b, \x0\().16b, v16.16b
 	eor		\x1\().16b, \x1\().16b, v17.16b
 	eor		\x2\().16b, \x2\().16b, v18.16b
@@ -238,7 +238,7 @@
 	eor		\x7\().16b, \x7\().16b, v23.16b
 	.endm
 
-	.macro		shift_rows, x0, x1, x2, x3, x4, x5, x6, x7, mask
+	.macro		shift_rows x0, x1, x2, x3, x4, x5, x6, x7, mask
 	tbl		\x0\().16b, {\x0\().16b}, \mask\().16b
 	tbl		\x1\().16b, {\x1\().16b}, \mask\().16b
 	tbl		\x2\().16b, {\x2\().16b}, \mask\().16b
@@ -249,7 +249,7 @@
 	tbl		\x7\().16b, {\x7\().16b}, \mask\().16b
 	.endm
 
-	.macro		mix_cols, x0, x1, x2, x3, x4, x5, x6, x7, \
+	.macro		mix_cols x0, x1, x2, x3, x4, x5, x6, x7, \
 				  t0, t1, t2, t3, t4, t5, t6, t7, inv
 	ext		\t0\().16b, \x0\().16b, \x0\().16b, #12
 	ext		\t1\().16b, \x1\().16b, \x1\().16b, #12
@@ -305,7 +305,7 @@
 	.endif
 	.endm
 
-	.macro		inv_mix_cols, x0, x1, x2, x3, x4, x5, x6, x7, \
+	.macro		inv_mix_cols x0, x1, x2, x3, x4, x5, x6, x7, \
 				      t0, t1, t2, t3, t4, t5, t6, t7
 	ext		\t0\().16b, \x0\().16b, \x0\().16b, #8
 	ext		\t6\().16b, \x6\().16b, \x6\().16b, #8
@@ -341,7 +341,7 @@
 			\t0, \t1, \t2, \t3, \t4, \t5, \t6, \t7, 1
 	.endm
 
-	.macro		swapmove_2x, a0, b0, a1, b1, n, mask, t0, t1
+	.macro		swapmove_2x a0, b0, a1, b1, n, mask, t0, t1
 	ushr		\t0\().2d, \b0\().2d, #\n
 	ushr		\t1\().2d, \b1\().2d, #\n
 	eor		\t0\().16b, \t0\().16b, \a0\().16b
@@ -356,7 +356,7 @@
 	eor		\b1\().16b, \b1\().16b, \t1\().16b
 	.endm
 
-	.macro		bitslice, x7, x6, x5, x4, x3, x2, x1, x0, t0, t1, t2, t3
+	.macro		bitslice x7, x6, x5, x4, x3, x2, x1, x0, t0, t1, t2, t3
 	movi		\t0\().16b, #0x55
 	movi		\t1\().16b, #0x33
 	swapmove_2x	\x0, \x1, \x2, \x3, 1, \t0, \t2, \t3
@@ -564,7 +564,7 @@ ENDPROC(aesbs_decrypt8)
 	 * aesbs_ecb_decrypt(u8 out[], u8 const in[], u8 const rk[], int rounds,
 	 *		     int blocks)
 	 */
-	.macro		__ecb_crypt, do8, o0, o1, o2, o3, o4, o5, o6, o7
+	.macro		__ecb_crypt do8, o0, o1, o2, o3, o4, o5, o6, o7
 	frame_push	5
 
 	mov		x19, x0
@@ -725,7 +725,7 @@ ENTRY(aesbs_cbc_decrypt)
 	ret
 ENDPROC(aesbs_cbc_decrypt)
 
-	.macro		next_tweak, out, in, const, tmp
+	.macro		next_tweak out, in, const, tmp
 	sshr		\tmp\().2d,  \in\().2d,   #63
 	and		\tmp\().16b, \tmp\().16b, \const\().16b
 	add		\out\().2d,  \in\().2d,   \in\().2d
@@ -799,7 +799,7 @@ __xts_crypt8:
 	br		x7
 ENDPROC(__xts_crypt8)
 
-	.macro		__xts_crypt, do8, o0, o1, o2, o3, o4, o5, o6, o7
+	.macro		__xts_crypt do8, o0, o1, o2, o3, o4, o5, o6, o7
 	frame_push	6, 64
 
 	mov		x19, x0
@@ -868,7 +868,7 @@ ENTRY(aesbs_xts_decrypt)
 	__xts_crypt	aesbs_decrypt8, v0, v1, v6, v4, v2, v7, v3, v5
 ENDPROC(aesbs_xts_decrypt)
 
-	.macro		next_ctr, v
+	.macro		next_ctr v
 	mov		\v\().d[1], x8
 	adds		x8, x8, #1
 	mov		\v\().d[0], x7

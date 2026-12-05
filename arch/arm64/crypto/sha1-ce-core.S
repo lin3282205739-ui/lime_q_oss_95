@@ -34,7 +34,7 @@
 	dg1v		.req	v13
 	dg2s		.req	s14
 
-	.macro		add_only, op, ev, rc, s0, dg1
+	.macro		add_only op, ev, rc, s0, dg1
 	.ifc		\ev, ev
 	add		t1.4s, v\s0\().4s, \rc\().4s
 	sha1h		dg2s, dg0s
@@ -52,13 +52,13 @@
 	.endif
 	.endm
 
-	.macro		add_update, op, ev, rc, s0, s1, s2, s3, dg1
+	.macro		add_update op, ev, rc, s0, s1, s2, s3, dg1
 	sha1su0		v\s0\().4s, v\s1\().4s, v\s2\().4s
 	add_only	\op, \ev, \rc, \s1, \dg1
 	sha1su1		v\s0\().4s, v\s3\().4s
 	.endm
 
-	.macro		loadrc, k, val, tmp
+	.macro		loadrc k, val, tmp
 	movz		\tmp, :abs_g0_nc:\val
 	movk		\tmp, :abs_g1:\val
 	dup		\k, \tmp
