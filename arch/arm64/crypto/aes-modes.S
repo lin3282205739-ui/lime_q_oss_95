@@ -232,7 +232,16 @@ AES_ENTRY(aes_ctr_encrypt)
 	bmi		.Lctr1x
 	cmn		w6, #4			/* 32 bit overflow? */
 	bcs		.Lctr1x
-	ldr		q8, =0x30000000200000001	/* addends 1,2,3[,0] */
+	/* [v22] clang's integrated assembler cannot materialise a 128-bit
+	 * literal through the constant pool ("literal value out of range for
+	 * directive"). Build the {1,2,3,0} addend vector from registers
+	 * instead, which is what upstream does.
+	 */
+	movz		x7, #1
+	movk		x7, #2, lsl #32
+	movz		x8, #3
+	ins		v8.d[0], x7
+	ins		v8.d[1], x8
 	dup		v7.4s, w6
 	mov		v0.16b, v4.16b
 	add		v7.4s, v7.4s, v8.4s
