@@ -28,4 +28,16 @@ ELFNOTE_START(Linux, 0, "a")
 	.long LINUX_VERSION_CODE
 ELFNOTE_END
 
-BUILD_SALT
+/*
+ * [v20] clang's integrated assembler requires that a section keeps the
+ * same flags across every reference. The .note.Linux section above is
+ * opened with "a" (SHF_ALLOC), but BUILD_SALT expands to ELFNOTE(),
+ * whose ELFNOTE_START() passes empty flags, producing
+ *
+ *   error: changed section flags for .note.Linux, expected: 0x2
+ *
+ * Open the salt note with the same "a" flags instead.
+ */
+ELFNOTE_START(Linux, LINUX_ELFNOTE_BUILD_SALT, "a")
+	.asciz CONFIG_BUILD_SALT
+ELFNOTE_END
