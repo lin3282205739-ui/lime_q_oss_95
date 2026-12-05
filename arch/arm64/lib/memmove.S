@@ -57,7 +57,10 @@ C_h	.req	x12
 D_l	.req	x13
 D_h	.req	x14
 
-	.weak memmove
+/* [v22] ENTRY() below emits .globl, and clang's integrated assembler
+ * rejects rebinding a symbol from weak to global
+ * ("memmove changed binding to STB_GLOBAL").
+ */
 ENTRY(__memmove)
 ENTRY(memmove)
 	cmp	dstin, src

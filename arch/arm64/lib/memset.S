@@ -54,7 +54,10 @@ dst		.req	x8
 tmp3w		.req	w9
 tmp3		.req	x9
 
-	.weak memset
+/* [v22] ENTRY() below emits .globl, and clang's integrated assembler
+ * rejects rebinding a symbol from weak to global
+ * ("memset changed binding to STB_GLOBAL").
+ */
 ENTRY(__memset)
 ENTRY(memset)
 	mov	dst, dstin	/* Preserve return value.  */

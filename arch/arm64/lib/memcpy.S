@@ -68,7 +68,11 @@
 	stp \ptr, \regB, [\regC], \val
 	.endm
 
-	.weak memcpy
+/* [v22] Drop the .weak here: ENTRY(memcpy) below already emits
+ * .globl, and clang's integrated assembler refuses to rebind a symbol
+ * from weak to global ("memcpy changed binding to STB_GLOBAL").
+ * memcpy is still overridable because it is defined in its own object.
+ */
 ENTRY(__memcpy)
 ENTRY(memcpy)
 #include "copy_template.S"
